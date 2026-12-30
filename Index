@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D ASCII Flower Bouquet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #050508;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        #canvas-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100vw;
+            height: 85vh;
+        }
+        pre#ascii {
+            font-size: clamp(7px, 1.8vw, 14px);
+            line-height: 0.85;
+            letter-spacing: 1px;
+            font-weight: bold;
+            user-select: none;
+            text-align: center;
+        }
+        .message {
+            margin-top: 10px;
+            font-size: clamp(16px, 4vw, 24px);
+            color: #ff6b9d;
+            text-shadow: 0 0 10px rgba(255, 107, 157, 0.8);
+            letter-spacing: 2px;
+            animation: pulse 2s infinite ease-in-out;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container">
+        <pre id="ascii"></pre>
+    </div>
+    <!-- SỬA LỜI CHÚC CỦA BẠN Ở DÒNG DƯỚI ĐÂY -->
+    <div class="message" id="msg">For You ♥</div>
+
+    <script>
+        const pre = document.getElementById('ascii');
+        const W = 80;
+        const H = 44;
+        const CHARS = ".,-~:;=!*#$@";
+        let angle = 0;
+
+        // Danh sách các bông hoa trong bó (x, y, z, bán kính, màu sắc)
+        const flowers = [
+            { x: 0,    y: -11, z: 0,    r: 5.2, color: '#ff4d6d', center: '#ffd166' }, // Hoa chính giữa (Hồng đỏ)
+            { x: -7.5, y: -8,  z: 3.5,  r: 4.5, color: '#ff85a1', center: '#ffe66d' }, // Hoa trái trước (Hồng phấn)
+            { x: 7.5,  y: -8,  z: 3.5,  r: 4.5, color: '#c77dff', center: '#ffd166' }, // Hoa phải trước (Tím nhạt)
+            { x: -6.5, y: -9,  z: -4.5, r: 4.5, color: '#ff9e00', center: '#fff3b0' }, // Hoa trái sau (Cam vàng)
+            { x: 6.5,  y: -9,  z: -4.5, r: 4.5, color: '#4cc9f0', center: '#ffd166' }, // Hoa phải sau (Xanh ngọc)
+            { x: 0,    y: -6,  z: 6.5,  r: 4.0, color: '#ff758f', center: '#ffd166' }, // Hoa thấp phía trước
+            { x: 0,    y: -12, z: -6.0, r: 4.2, color: '#e0aaff', center: '#ffd166' }  // Hoa cao phía sau
+        ];
+
+        // Tạo các hạt trái tim bay xung quanh
+        const particles = Array.from({ length: 18 }, () => ({
+            x: (Math.random() - 0.5) * 36,
+            y: (Math.random() - 0.5) * 36,
+            z: (Math.random() - 0.5) * 36,
+            speed: 0.12 + Math.random() * 0.15
+        }));
+
+        function render() {
+            const zBuffer = new Float32Array(W * H).fill(-Infinity);
+            const charBuffer = new Array(W * H).fill(' ');
+            const colorBuffer = new Array(W * H).fill('');
+
+            const cosA = Math.cos(angle);
+            const sinA = Math.sin(angle);
+
+            function plot(x, y, z, char, color) {
+                // Xoay quanh trục Y
+                const rx = x * cosA - z * sinA;
+                const rz = x * sinA + z * cosA;
+                const ry = y;
+
+                // Phép chiếu 3D sang 2D
+                const fov = 45;
+                const dist = 38;
+                const scale = fov / (dist + rz);
+                const sx = Math.round(W / 2 + rx * scale * 1.45);
+                const sy = Math.round(H / 2 + ry * scale * 0.85);
+
+                if (sx >= 0 && sx < W && sy >= 0 && sy < H) {
+                    const idx = sy * W + sx;
+                    if (rz > zBuffer[idx]) {
+                        zBuffer[idx] = rz;
+                        charBuffer[idx] = char;
+                        colorBuffer[idx] = color;
+                    }
+                }
+            }
+
+            // 1. Vẽ các bông hoa & cành hoa
+            flowers.forEach(f => {
+                // Vẽ cành nối từ hoa xuống điểm thắt nơ (0, 6, 0)
+                const steps = 28;
+                for (let s = 0; s <= steps; s++) {
+                    const t = s / steps;
+                    const sx = f.x * (1 - t);
+                    const sy = f.y + (6 - f.y) * t;
+                    const sz = f.z * (1 - t);
+                    plot(sx, sy, sz, '|', '#2ec4b6');
+                    // Thêm lá nhỏ trên cành
+                    if (s === 12 || s === 18) {
+                        plot(sx + 0.8, sy, sz, '~', '#52b788');
+                        plot(sx - 0.8, sy, sz, '~', '#52b788');
+                    }
+                }
+
+                // Vẽ cánh hoa 3D (6 cánh mỗi bông)
+                for (let p = 0; p < 6; p++) {
+                    const pAngle = (p * Math.PI * 2) / 6;
+                    for (let r = 0.6; r <= f.r; r += 0.45) {
+                        const width = Math.sin((r / f.r) * Math.PI) * 1.6;
+                        for (let w = -width; w <= width; w += 0.45) {
+                            const px = f.x + Math.cos(pAngle) * r - Math.sin(pAngle) * w;
+                            const pz = f.z + Math.sin(pAngle) * r + Math.cos(pAngle) * w;
+                            const py = f.y - Math.sin((r / f.r) * Math.PI) * 1.3;
+                            const lum = Math.min(CHARS.length - 1, Math.floor((r / f.r) * CHARS.length));
+                            plot(px, py, pz, CHARS[lum], f.color);
+                        }
+                    }
+                }
+
+                // Vẽ nhụy hoa ở giữa
+                for (let dy = -1; dy <= 1; dy += 0.5) {
+                    for (let dx = -1; dx <= 1; dx += 0.5) {
+                        for (let dz = -1; dz <= 1; dz += 0.5) {
+                            if (dx*dx + dy*dy + dz*dz <= 1.2) {
+                                plot(f.x + dx, f.y + dy - 0.5, f.z + dz, '@', f.center);
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 2. Vẽ giấy gói bó hoa hình phễu (Cone)
+            for (let y = -7; y <= 14; y += 0.55) {
+                // Bán kính mở rộng ở trên, thắt lại ở y=6 (chỗ nơ), và loe nhẹ ở đuôi
+                const radius = y < 6 ? 1.8 + (6 - y) * 0.72 : 1.8 + (y - 6) * 0.35;
+                for (let theta = 0; theta < Math.PI * 2; theta += 0.14) {
+                    // Cắt vát miệng giấy gói phía trước thấp hơn phía sau cho giống thật
+                    const cutLimit = -6.5 + Math.cos(theta) * 2.5;
+                    if (y < cutLimit) continue;
+
+                    const wx = Math.cos(theta) * radius;
+                    const wz = Math.sin(theta) * radius;
+                    const light = Math.sin(theta + angle) * 0.5 + 0.5;
+                    const charIdx = Math.floor(light * (CHARS.length - 3)) + 2;
+                    plot(wx, y, wz, CHARS[charIdx], '#f8edeb');
+                }
+            }
+
+            // 3. Vẽ chiếc nơ ở điểm thắt (y = 6)
+            for (let t = -Math.PI; t <= Math.PI; t += 0.15) {
+                const bx = Math.sin(t) * 4.2;
+                const by = 6 + Math.sin(t * 2) * 1.4;
+                plot(bx, by, 2.2, '#', '#ff0a54');
+                plot(bx, by, -2.2, '#', '#ff0a54');
+            }
+
+            // 4. Vẽ hạt tim bay lơ lửng xung quanh
+            particles.forEach(p => {
+                p.y -= p.speed;
+                if (p.y < -18) p.y = 18;
+                plot(p.x, p.y, p.z, '♥', '#ff758f');
+            });
+
+            // Xuất kết quả ra HTML có tô màu từng ký tự
+            let html = '';
+            for (let y = 0; y < H; y++) {
+                let currentColor = '';
+                let line = '';
+                for (let x = 0; x < W; x++) {
+                    const idx = y * W + x;
+                    const ch = charBuffer[idx];
+                    const col = colorBuffer[idx];
+                    if (ch === ' ') {
+                        if (currentColor !== '') {
+                            line += '</span>';
+                            currentColor = '';
+                        }
+                        line += ' ';
+                    } else {
+                        if (col !== currentColor) {
+                            if (currentColor !== '') line += '</span>';
+                            line += `<span style="color:${col};text-shadow:0 0 6px ${col}66">`;
+                            currentColor = col;
+                        }
+                        line += ch;
+                    }
+                }
+                if (currentColor !== '') line += '</span>';
+                html += line + '\n';
+            }
+
+            pre.innerHTML = html;
+            angle += 0.035; // Tốc độ xoay
+            requestAnimationFrame(render);
+        }
+
+        render();
+    </script>
+</body>
+</html>
