@@ -2,8 +2,8 @@
 
 /* ===== TÙY CHỈNH Ở ĐÂY ===== */
 const CONFIG = {
-  recipient: '',                      // Tên người nhận, ví dụ: 'Gửi Lan' (để trống thì ẩn)
-  message: 'for you ♥',               // Lời nhắn
+  recipient: 'Gửi Cục Cưng Nhỏ Bé',                      // Tên người nhận, ví dụ: 'Gửi Lan' (để trống thì ẩn)
+  message: 'for you ♥ - happy 4th anniversary',               // Lời nhắn
   credit: '@alishsharma on tiktok!',  // Ghi công tác giả gốc
   spinSpeed: 0.6,                     // Tốc độ xoay
   hearts: 18                          // Số trái tim bay
