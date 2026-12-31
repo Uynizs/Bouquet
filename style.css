@@ -20,3 +20,5 @@ footer { padding: 4px 16px 14px; overflow-wrap: anywhere; }
 #recipient:empty { display: none; }
 h1 { font-size: clamp(1.25rem, 4.5vmin, 2rem); font-weight: 400; margin: 4px 0 8px; white-space: pre-wrap; }
 #credit { font-size: 0.75rem; color: #77798a; }
+#player iframe { display: block; width: min(100%, 356px); height: 200px; margin: 0 auto 8px; border: 0; border-radius: 10px; }
+#music { font: inherit; font-size: 0.9rem; color: #ffd7ff; background: transparent; border: 1px solid #ff87af; border-radius: 999px; padding: 8px 20px; margin-bottom: 8px; cursor: pointer; }
