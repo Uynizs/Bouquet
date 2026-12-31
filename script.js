@@ -2,12 +2,12 @@
 
 /* ===== TÙY CHỈNH Ở ĐÂY ===== */
 const CONFIG = {
-  recipient: 'Gửi cục cưng nhỏ bé',                      // Tên người nhận, ví dụ: 'Gửi Lan' (để trống thì ẩn)
-  message: 'for you ♥ - happy 4th anniversary',               // Lời nhắn
+  recipient: 'Gửi Đan - cục cưng nhỏ bé của chị',                      // Tên người nhận, ví dụ: 'Gửi Lan' (để trống thì ẩn)
+  message: 'for you ♥ - happy 4th anniversary - yêu em nhiều ',               // Lời nhắn
   credit: '@alishsharma on tiktok!',  // Ghi công tác giả gốc
   spinSpeed: 0.6,                     // Tốc độ xoay
   hearts: 18,                         // Số trái tim bay
-  youtubeId: 'FTIvFD7TCVg'            // Charli xcx - Everything is romantic (bản chính thức)
+  youtubeId: 'EsfICtUbS6w'            // Video nhạc nền trên YouTube
 };
 
 /* ===== Port từ bouquet3d.py ===== */
@@ -305,9 +305,14 @@ function start() {
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
       player.appendChild(frame);
     } else player.textContent = '';
-    button.textContent = on ? '♫ Tắt nhạc' : '♫ Bật nhạc';
+    button.textContent = on ? '♫ Tắt nhạc' : '♫ Chạm để bật nhạc';
     button.setAttribute('aria-pressed', on);
   });
+
+  // Trình duyệt chặn tự phát có tiếng: nhạc bắt đầu ở lần chạm đầu tiên
+  document.addEventListener('click', e => {
+    if (e.target !== button && !player.firstChild) button.click();
+  }, { once: true });
 
   function resize() {
     W = canvas.clientWidth; H = canvas.clientHeight;
