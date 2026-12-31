@@ -2,11 +2,12 @@
 
 /* ===== TÙY CHỈNH Ở ĐÂY ===== */
 const CONFIG = {
-  recipient: 'Gửi Cục Cưng Nhỏ Bé',                      // Tên người nhận, ví dụ: 'Gửi Lan' (để trống thì ẩn)
+  recipient: 'Gửi cục cưng nhỏ bé',                      // Tên người nhận, ví dụ: 'Gửi Lan' (để trống thì ẩn)
   message: 'for you ♥ - happy 4th anniversary',               // Lời nhắn
   credit: '@alishsharma on tiktok!',  // Ghi công tác giả gốc
   spinSpeed: 0.6,                     // Tốc độ xoay
-  hearts: 18                          // Số trái tim bay
+  hearts: 18,                         // Số trái tim bay
+  youtubeId: 'FTIvFD7TCVg'            // Charli xcx - Everything is romantic (bản chính thức)
 };
 
 /* ===== Port từ bouquet3d.py ===== */
@@ -290,6 +291,22 @@ function start() {
     span.textContent = c === '♥' ? '♥\uFE0E' : c;
     document.getElementById('message').appendChild(span);
     return span;
+  });
+
+  // Chỉ tải trình phát YouTube khi người xem bấm nút
+  const button = document.getElementById('music'), player = document.getElementById('player');
+  button.addEventListener('click', () => {
+    const on = !player.firstChild;
+    if (on) {
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube.com/embed/${CONFIG.youtubeId}?autoplay=1&playsinline=1&loop=1&playlist=${CONFIG.youtubeId}`;
+      frame.title = 'Trình phát nhạc';
+      frame.allow = 'autoplay; encrypted-media';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      player.appendChild(frame);
+    } else player.textContent = '';
+    button.textContent = on ? '♫ Tắt nhạc' : '♫ Bật nhạc';
+    button.setAttribute('aria-pressed', on);
   });
 
   function resize() {
